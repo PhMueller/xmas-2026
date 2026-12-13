@@ -228,7 +228,7 @@
 
   <!-- photo with santa hats -->
   <div class="photo" id="photo">
-    <img id="pic" src="photo.jpg" alt="Tatjana and Philipp" title="Click to try your own photo">
+    <img id="pic" src="photo.jpg?v=2" onerror="this.onerror=null;window.__picFailed=true;if(window.__usePlaceholder)window.__usePlaceholder();" alt="Tatjana and Philipp" title="Click to try your own photo">
     <div class="cap">TATJANA &amp; PHILIPP ✦ XMAS '26</div>
     <svg class="hat h1" viewBox="0 0 120 100"><use href="#santahat"/></svg>
     <svg class="hat h2" viewBox="0 0 120 100"><use href="#santahat"/></svg>
@@ -400,8 +400,8 @@ const placeholder = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="120" cy="110" r="38"/><path d="M120 148 v80 M120 170 l-40 -20 M120 170 l40 -20 M120 228 l-30 50 M120 228 l30 50"/>
   <circle cx="280" cy="110" r="38"/><path d="M280 148 v80 M280 170 l-40 -20 M280 170 l40 -20 M280 228 l-30 50 M280 228 l30 50"/></g>
   <text x="200" y="40" fill="#ffe14a" font-family="monospace" font-size="18" text-anchor="middle">CLICK TO ADD photo.jpg</text></svg>`);
-pic.onerror = () => { pic.onerror = null; pic.src = placeholder; };
-if (pic.complete && !pic.naturalWidth) pic.onerror();
+window.__usePlaceholder = () => { pic.src = placeholder; };
+if (window.__picFailed) window.__usePlaceholder();
 const file = document.getElementById('file');
 pic.addEventListener('click', () => file.click());
 file.addEventListener('change', e => { const f = e.target.files[0]; if (f) pic.src = URL.createObjectURL(f); });
