@@ -173,7 +173,7 @@
     color: #fff; text-shadow: 2px 2px #000; animation: scroll 16s linear infinite; padding-left: 100%; }
   @keyframes scroll { to { transform: translateX(-100%); } }
 
-  .letter { width: min(100% - 32px, 760px); margin: 22px auto 6px; padding: 18px 22px; position: relative;
+  .letter { width: min(100% - 32px, 760px); margin: 56px auto 32px; padding: 18px 22px; position: relative;
     background: rgba(20, 4, 36, .85); border: 3px solid var(--cyan); border-radius: 6px;
     box-shadow: 0 0 12px var(--cyan), inset 0 0 18px rgba(25,246,255,.25);
     font-family: "VT323", monospace; font-size: clamp(20px, 2.6vw, 26px); line-height: 1.15; color: #f4eaff; }
@@ -185,9 +185,19 @@
   .letter .jpbig small { display: block; font-family: "VT323"; font-weight: normal; font-size: clamp(16px, 2vw, 20px); color: var(--cyan); text-shadow: none; }
   .letter .sig { text-align: right; font-family: "Press Start 2P"; font-size: clamp(10px, 1.5vw, 14px); color: var(--red); text-shadow: 0 0 8px var(--red); margin: 14px 0 0; }
 
-  /* ---------- footer badges ---------- */
-  .foot { width: min(100%, 980px); margin: 10px auto 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    align-items: center; padding: 0 16px 16px; font-family: "VT323"; font-size: 18px; }
+  /* collapsed letter: the script adds .closed, so the full text shows without JavaScript */
+  .letter .more { display: none; width: 100%; margin: 4px 0 0; padding: 6px; background: none; border: 0; cursor: pointer;
+    font-family: "Press Start 2P", monospace; font-size: 24px; line-height: 1; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+  .letter .more span { display: inline-block; animation: blink 1s steps(1) infinite; }
+  .letter.closed { margin-bottom: 70vh; }
+  .letter.closed .more { display: block; }
+  .letter.closed .rest { display: none; }
+  .letter.opened .rest { animation: unfold .7s ease-out; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(24px); } }
+
+  /* ---------- header badges ---------- */
+  .head { width: min(100%, 980px); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    align-items: center; padding: 10px 16px; font-family: "VT323"; font-size: 18px; }
   .badge { border: 2px outset #aaa; background: #c0c0c0; color: #000; padding: 2px 8px; }
   .counter { font-family: "VT323"; background: #000; color: var(--green); border: 2px inset #666; padding: 0 6px; letter-spacing: .2em; }
   .rainbow { background: linear-gradient(90deg, red, orange, yellow, lime, cyan, magenta, red); background-size: 200%;
@@ -209,6 +219,13 @@
 </style>
 </head>
 <body>
+
+<div class="head">
+  <span class="badge">🎄 Eskalation ⭐</span>
+  <span>Du bist Besucher Nr. <span class="counter" id="count">0001994</span></span>
+  <button class="mute" id="mute">♪ MUSIK: AN</button>
+  <span class="rainbow">Trag dich ins Gästebuch ein!</span>
+</div>
 
 <div class="stage" id="stage">
   <div class="grid"></div>
@@ -355,9 +372,12 @@
   </div>
 </div>
 
-<div class="letter">
+<div class="letter" id="letter">
   <p class="hi">Hi, ihr Lieben,</p>
-  <p>wir wünschen euch <b>frohe Weihnachten</b>!<br>Hinter uns liegt ein Jahr voller toller Momente, Eindrücke und Begegnungen.</p>
+  <p>wir wünschen euch <b>frohe Weihnachten</b>!</p>
+  <button class="more" id="more" aria-label="Weiterlesen"><span>▼</span></button>
+  <div class="rest">
+  <p>Hinter uns liegt ein Jahr voller toller Momente, Eindrücke und Begegnungen.</p>
   <p>Der letzte Karton ist ausgepackt: Unsere neue Wohnung in Ebenhausen ist endlich fertig, und wir fühlen uns pudelwohl. Und die Korken durften auch knallen, denn Tatjanas neue Stelle in Penzberg ist jetzt unbefristet!</p>
   <p>Auch unterwegs haben wir viel erlebt: Die gemeinsamen Urlaube in Südfrankreich und im herrlichen Franken waren absolute Highlights. Und dann hatten wir noch das Glück, das Land der aufgehenden Sonne zu besuchen. Deshalb gibt es dieses Jahr <b>japanische Weihnachtsgrüße</b>:</p>
   <p class="jpbig">メリークリスマス!<small>(Merī Kurisumasu &ndash; Frohe Weihnachten!)</small></p>
@@ -365,14 +385,25 @@
   <p>Das Beste an all dem seid ihr. Danke, dass es euch <b>in unserem Leben</b> gibt!</p>
   <p>Wir wünschen euch ein frohes Fest und freuen uns wie ein tanzendes Nigiri auf die nächsten schönen Momente mit euch.<br>Danke für dieses Jahr &hearts;</p>
   <p class="sig">&hearts; Tatjana &amp; Philipp</p>
+  </div>
 </div>
-
-<div class="foot">
-  <span class="badge">🎄 Baustelle 🚧</span>
-  <span>Du bist Besucher Nr. <span class="counter" id="count">0001994</span></span>
-  <button class="mute" id="mute">♪ MUSIK: AN</button>
-  <span class="rainbow">Trag dich ins Gästebuch ein!</span>
-</div>
+<script>
+  // Show only the greeting first. A scroll or a click on the arrow opens the rest.
+  (function () {
+    const letter = document.getElementById('letter');
+    const more = document.getElementById('more');
+    letter.classList.add('closed');
+    function open() {
+      letter.classList.replace('closed', 'opened');
+      window.removeEventListener('scroll', onScroll);
+    }
+    function onScroll() {
+      if (window.scrollY > 40 && more.getBoundingClientRect().top < window.innerHeight * 0.55) open();
+    }
+    more.addEventListener('click', open);
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
+</script>
 
 <!-- shared santa hat drawing -->
 <svg width="0" height="0" style="position:absolute">
